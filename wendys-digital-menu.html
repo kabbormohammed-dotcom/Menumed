@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#DA291C">
+<title>Wendy's — Digital Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#DA291C;
+    --red-dark:#A11B12;
+    --cream:#FFF6EA;
+    --paper:#FFFFFF;
+    --charcoal:#2A211C;
+    --gold:#FFC845;
+    --line:rgba(42,33,28,0.12);
+    --muted:#8a7d72;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--charcoal);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  h1,h2{font-family:'Anton',sans-serif;letter-spacing:.5px;margin:0;}
+  button{font-family:'Inter',sans-serif;}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+
+  /* Topbar */
+  .topbar{position:sticky;top:0;z-index:40;background:var(--red);box-shadow:0 2px 10px rgba(0,0,0,.15);}
+  .topbar-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;}
+  .wordmark{font-family:'Anton',sans-serif;color:#fff;font-size:1.5rem;letter-spacing:.5px;}
+  .cart-chip{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.85rem;cursor:pointer;}
+  .cart-chip svg{width:16px;height:16px;}
+
+  /* Hero */
+  .hero{background:linear-gradient(160deg,var(--red) 0%,var(--red-dark) 100%);padding:44px 20px 36px;text-align:center;border-bottom:4px solid var(--gold);}
+  .hero-inner{max-width:640px;margin:0 auto;}
+  .eyebrow{color:#fff;opacity:.9;font-weight:800;letter-spacing:2.5px;font-size:.75rem;margin:0 0 10px;}
+  .hero h1{color:#fff;font-size:clamp(2.4rem,9vw,4rem);line-height:.95;}
+  .hero-sub{color:rgba(255,255,255,.85);margin:10px 0 22px;font-size:.95rem;}
+  .method-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .method-pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:600;}
+
+  /* Category nav */
+  .catnav{position:sticky;top:58px;z-index:30;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:var(--cream);border-bottom:1px solid var(--line);scrollbar-width:none;}
+  .catnav::-webkit-scrollbar{display:none;}
+  .catnav-btn{flex:none;border:1.5px solid var(--line);background:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:.82rem;color:var(--charcoal);cursor:pointer;}
+  .catnav-btn.active{background:var(--charcoal);color:#fff;border-color:var(--charcoal);}
+
+  /* Main / categories */
+  main{max-width:1000px;margin:0 auto;padding:24px 16px 40px;display:grid;grid-template-columns:1fr;gap:26px;}
+  @media (min-width:720px){main{grid-template-columns:1fr 1fr;gap:26px 22px;}}
+
+  .cat-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:3px solid var(--red);}
+  .cat-emoji{font-size:1.4rem;}
+  .cat-head h2{font-size:1.3rem;color:var(--red-dark);}
+
+  .cat-list{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);}
+  .item-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);}
+  .item-row:last-child{border-bottom:none;}
+  .item-name{margin:0;font-weight:600;font-size:.95rem;}
+  .item-price{margin:3px 0 0;color:var(--red-dark);font-weight:700;font-family:'Space Mono',monospace;font-size:.88rem;}
+
+  .add-btn{background:var(--red);color:#fff;border:none;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;transition:transform .15s ease,background .15s ease;flex:none;}
+  .add-btn:hover{background:var(--red-dark);}
+  .add-btn:active{transform:scale(.94);}
+
+  .stepper{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:999px;padding:4px;flex:none;}
+  .step-btn{width:28px;height:28px;border-radius:50%;border:none;background:var(--charcoal);color:#fff;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .step-qty{min-width:16px;text-align:center;font-weight:700;font-family:'Space Mono',monospace;font-size:.9rem;}
+
+  /* Footer */
+  .sitefoot{text-align:center;padding:36px 20px 24px;}
+  .foot-tag{font-family:'Anton';font-size:1.2rem;color:var(--red-dark);margin:0 0 10px;}
+  .foot-methods{display:flex;gap:18px;justify-content:center;font-size:.82rem;opacity:.7;margin-bottom:14px;}
+  .foot-note{font-size:.74rem;opacity:.55;max-width:420px;margin:0 auto;}
+
+  /* FAB */
+  .cart-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;display:none;align-items:center;gap:10px;background:var(--charcoal);color:#fff;border:none;border-radius:999px;padding:14px 20px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;font-weight:700;}
+  .cart-fab.visible{display:flex;}
+  .cart-fab.pulse{animation:fabPulse .4s ease;}
+  @keyframes fabPulse{0%{transform:scale(1);}40%{transform:scale(1.08);}100%{transform:scale(1);}}
+  .fab-badge{background:var(--gold);color:var(--charcoal);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;}
+
+  /* Overlay + sheet */
+  .sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+  .sheet-overlay.open{opacity:1;pointer-events:auto;}
+
+  .ticket-sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-width:480px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:85vh;overflow-y:auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);}
+  .ticket-sheet.open{transform:translateY(0);}
+  .ticket-handle{width:40px;height:4px;background:var(--line);border-radius:99px;margin:6px auto 14px;}
+  .ticket-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:6px;}
+  .ticket-head h2{font-size:1.2rem;}
+  .ticket-head-right{display:flex;align-items:center;gap:10px;}
+  .ticket-no{font-family:'Space Mono';color:var(--red-dark);font-weight:700;font-size:.9rem;}
+  .ticket-close{width:30px;height:30px;border-radius:50%;border:none;background:var(--cream);cursor:pointer;font-size:.85rem;}
+
+  .ticket-empty{text-align:center;padding:30px 10px;color:var(--muted);}
+  .ticket-empty p{margin:4px 0;}
+  .ticket-empty-sub{font-size:.85rem;}
+
+  .ticket-row{display:grid;grid-template-columns:30px 1fr auto 26px;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line);}
+  .tr-qty{color:var(--red-dark);font-weight:700;font-family:'Space Mono',monospace;font-size:.85rem;}
+  .tr-name{font-weight:600;font-size:.88rem;}
+  .tr-price{font-family:'Space Mono',monospace;font-size:.85rem;}
+  .tr-remove{border:none;background:none;color:var(--muted);cursor:pointer;font-size:.85rem;}
+
+  .ticket-method{margin-top:16px;}
+  .ticket-method p{font-size:.82rem;font-weight:700;margin:0 0 8px;color:var(--muted);}
+  .method-select{display:flex;gap:8px;}
+  .m-btn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-size:.74rem;font-weight:700;cursor:pointer;}
+  .m-btn.active{background:var(--red);border-color:var(--red);color:#fff;}
+
+  .ticket-totals{margin-top:16px;border-top:2px dashed var(--line);padding-top:10px;}
+  .t-row{display:flex;justify-content:space-between;padding:4px 0;font-family:'Space Mono',monospace;font-size:.88rem;}
+  .t-row.grand{font-size:1.1rem;font-weight:800;color:var(--red-dark);border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-family:'Inter';}
+
+  .place-order-btn{width:100%;margin-top:16px;background:var(--red);color:#fff;border:none;border-radius:14px;padding:15px;font-weight:800;font-size:1rem;cursor:pointer;}
+  .place-order-btn:disabled{background:#d8cfc6;cursor:not-allowed;}
+  .place-order-btn:not(:disabled):active{transform:scale(.98);}
+
+  /* Stamp overlay */
+  .stamp-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;pointer-events:none;transition:opacity .25s ease;padding:24px;text-align:center;}
+  .stamp-overlay.show{opacity:1;pointer-events:auto;}
+  .stamp{border:5px solid var(--gold);color:var(--gold);border-radius:14px;padding:16px 28px;font-family:'Anton';font-size:1.5rem;line-height:1.1;transform:rotate(-8deg) scale(.6);opacity:0;}
+  .stamp-overlay.show .stamp{animation:stampIn .4s .1s cubic-bezier(.2,1.4,.6,1) forwards;}
+  @keyframes stampIn{to{transform:rotate(-8deg) scale(1);opacity:1;}}
+  .stamp-overlay p{color:#fff;max-width:340px;font-size:.92rem;}
+  .stamp-overlay button{background:#fff;color:var(--charcoal);border:none;border-radius:999px;padding:12px 28px;font-weight:800;cursor:pointer;}
+
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important;}}
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="wordmark">Wendy's</span>
+      <button class="cart-chip" id="cartChipTop" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span id="topCartCount" aria-live="polite">0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">FRESH. NEVER FROZEN. ALWAYS DELICIOUS.</p>
+      <h1>THE MENU</h1>
+      <p class="hero-sub">Tap to add, watch your total update live.</p>
+      <div class="method-row" aria-hidden="true">
+        <span class="method-pill">🍽️ Dine-In</span>
+        <span class="method-pill">🚗 Drive-Thru</span>
+        <span class="method-pill">📱 Mobile Order</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="catnav" id="catnav" aria-label="Jump to category">
+    <button data-target="burgers" class="catnav-btn active">Burgers</button>
+    <button data-target="chicken" class="catnav-btn">Chicken</button>
+    <button data-target="sides" class="catnav-btn">Sides</button>
+    <button data-target="drinks" class="catnav-btn">Drinks</button>
+    <button data-target="desserts" class="catnav-btn">Desserts</button>
+  </nav>
+
+  <main id="menuRoot"></main>
+
+  <footer class="sitefoot">
+    <p class="foot-tag">We got you™</p>
+    <div class="foot-methods">
+      <span>🍽️ Dine-In</span><span>🚗 Drive-Thru</span><span>📱 Mobile Order</span>
+    </div>
+    <p class="foot-note">Personal/demo ordering page. Tax shown is illustrative (8%) — no real order is sent anywhere.</p>
+  </footer>
+
+  <button class="cart-fab" id="cartFab" aria-label="Open cart">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <span class="fab-badge" id="fabBadge" aria-live="polite">0</span>
+    <span id="fabTotal">$0.00</span>
+  </button>
+
+  <div class="sheet-overlay" id="sheetOverlay"></div>
+  <section class="ticket-sheet" id="ticketSheet" aria-label="Order ticket">
+    <div class="ticket-handle"></div>
+    <div class="ticket-head">
+      <h2>Order Ticket</h2>
+      <div class="ticket-head-right">
+        <span class="ticket-no">#<span id="ticketNo">0231</span></span>
+        <button class="ticket-close" id="ticketClose" aria-label="Close cart">✕</button>
+      </div>
+    </div>
+
+    <div class="ticket-items" id="ticketItems"></div>
+
+    <div class="ticket-method">
+      <p>How are you getting it?</p>
+      <div class="method-select" id="methodSelect">
+        <button data-method="Dine-In" class="m-btn active">🍽️ Dine-In</button>
+        <button data-method="Drive-Thru" class="m-btn">🚗 Drive-Thru</button>
+        <button data-method="Mobile Order" class="m-btn">📱 Mobile</button>
+      </div>
+    </div>
+
+    <div class="ticket-totals">
+      <div class="t-row"><span>Subtotal</span><span id="subTotal">$0.00</span></div>
+      <div class="t-row"><span>Tax (8%)</span><span id="taxTotal">$0.00</span></div>
+      <div class="t-row grand"><span>Total</span><span id="grandTotal">$0.00</span></div>
+    </div>
+
+    <button class="place-order-btn" id="placeOrderBtn" disabled>Place Order</button>
+  </section>
+
+  <div class="stamp-overlay" id="stampOverlay">
+    <div class="stamp">ORDER<br>CONFIRMED</div>
+    <p id="stampMsg"></p>
+    <button id="stampDone">Done</button>
+  </div>
+
+<script>
+  const MENU = [
+    { key:'burgers', title:'Burgers', emoji:'🍔', items:[
+      {id:'b1',name:"Dave's Single",price:5.79},
+      {id:'b2',name:"Dave's Double",price:6.79},
+      {id:'b3',name:"Baconator®",price:7.49},
+      {id:'b4',name:"Son of Baconator®",price:6.49},
+      {id:'b5',name:"Jr. Hamburger",price:2.29},
+      {id:'b6',name:"Jr. Cheeseburger",price:2.49},
+    ]},
+    { key:'chicken', title:'Chicken', emoji:'🍗', items:[
+      {id:'c1',name:"Spicy Chicken Sandwich",price:5.49},
+      {id:'c2',name:"Homestyle Chicken Sandwich",price:5.49},
+      {id:'c3',name:"10 PC. Nuggets",price:4.99},
+      {id:'c4',name:"6 PC. Nuggets",price:2.99},
+    ]},
+    { key:'sides', title:'Sides', emoji:'🍟', items:[
+      {id:'s1',name:"French Fries",price:2.29},
+      {id:'s2',name:"Chili",price:2.79},
+      {id:'s3',name:"Baked Potato",price:2.49},
+      {id:'s4',name:"Side Salad",price:2.49},
+    ]},
+    { key:'drinks', title:'Drinks', emoji:'🥤', items:[
+      {id:'d1',name:"Coca-Cola®",price:1.99},
+      {id:'d2',name:"Sprite®",price:1.99},
+      {id:'d3',name:"Fanta®",price:1.99},
+      {id:'d4',name:"Iced Tea",price:1.99},
+    ]},
+    { key:'desserts', title:'Desserts', emoji:'🍦', items:[
+      {id:'e1',name:"Frosty® (Chocolate)",price:1.99},
+      {id:'e2',name:"Frosty® (Vanilla)",price:1.99},
+      {id:'e3',name:"Frosty® (Swirl)",price:1.99},
+      {id:'e4',name:"Chocolate Chunk Cookie",price:1.49},
+    ]},
+  ];
+
+  let cart = {};
+  let method = 'Dine-In';
+  let orderNo = Math.floor(1000 + Math.random()*9000);
+
+  const fmt = n => '$' + n.toFixed(2);
+  const findItem = id => { for(const c of MENU){ const f=c.items.find(i=>i.id===id); if(f) return f; } };
+
+  function buildMenu(){
+    document.getElementById('menuRoot').innerHTML = MENU.map(cat => `
+      <section class="cat-section" id="${cat.key}">
+        <div class="cat-head"><span class="cat-emoji">${cat.emoji}</span><h2>${cat.title}</h2></div>
+        <div class="cat-list">
+          ${cat.items.map(it => `
+            <div class="item-row">
+              <div class="item-info">
+                <p class="item-name">${it.name}</p>
+                <p class="item-price">${fmt(it.price)}</p>
+              </div>
+              <div class="item-control" id="ctrl-${it.id}">
+                <button class="add-btn" data-id="${it.id}">Add</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `).join('');
+  }
+
+  function renderControl(id){
+    const el = document.getElementById('ctrl-'+id);
+    const qty = cart[id] || 0;
+    el.innerHTML = qty <= 0
+      ? `<button class="add-btn" data-id="${id}">Add</button>`
+      : `<div class="stepper">
+           <button class="step-btn minus" data-id="${id}">–</button>
+           <span class="step-qty">${qty}</span>
+           <button class="step-btn plus" data-id="${id}">+</button>
+         </div>`;
+  }
+
+  function changeQty(id, delta){
+    const next = (cart[id]||0) + delta;
+    if(next <= 0) delete cart[id]; else cart[id] = next;
+    renderControl(id);
+    updateCartUI();
+    if(delta > 0) pulseFab();
+  }
+
+  document.getElementById('menuRoot').addEventListener('click', e=>{
+    const add = e.target.closest('.add-btn');
+    if(add){ changeQty(add.dataset.id, 1); return; }
+    const step = e.target.closest('.step-btn');
+    if(step){ changeQty(step.dataset.id, step.classList.contains('plus') ? 1 : -1); }
+  });
+
+  const cartCount = () => Object.values(cart).reduce((a,b)=>a+b,0);
+  const cartSubtotal = () => Object.entries(cart).reduce((s,[id,qty])=> s + findItem(id).price*qty, 0);
+
+  function updateCartUI(){
+    const count = cartCount();
+    const subtotal = cartSubtotal();
+    const tax = subtotal * 0.08;
+    const total = subtotal + tax;
+
+    document.getElementById('topCartCount').textContent = count;
+    document.getElementById('fabBadge').textContent = count;
+    document.getElementById('fabTotal').textContent = fmt(total);
+    document.getElementById('subTotal').textContent = fmt(subtotal);
+    document.getElementById('taxTotal').textContent = fmt(tax);
+    document.getElementById('grandTotal').textContent = fmt(total);
+    document.getElementById('cartFab').classList.toggle('visible', count > 0);
+    document.getElementById('placeOrderBtn').disabled = count === 0;
+
+    renderTicketItems();
+  }
+
+  function renderTicketItems(){
+    const wrap = document.getElementById('ticketItems');
+    const entries = Object.entries(cart);
+    if(entries.length === 0){
+      wrap.innerHTML = `<div class="ticket-empty">
+        <p>Your tray's empty.</p>
+        <p class="ticket-empty-sub">Add something fresh from the menu.</p>
+      </div>`;
+      return;
+    }
+    wrap.innerHTML = entries.map(([id,qty])=>{
+      const it = findItem(id);
+      return `<div class="ticket-row">
+        <span class="tr-qty">${qty}×</span>
+        <span class="tr-name">${it.name}</span>
+        <span class="tr-price">${fmt(it.price*qty)}</span>
+        <button class="tr-remove" data-id="${id}" aria-label="Remove ${it.name}">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('ticketItems').addEventListener('click', e=>{
+    const rm = e.target.closest('.tr-remove');
+    if(rm){ delete cart[rm.dataset.id]; renderControl(rm.dataset.id); updateCartUI(); }
+  });
+
+  const sheet = document.getElementById('ticketSheet');
+  const overlay = document.getElementById('sheetOverlay');
+  const openSheet = () => { sheet.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow='hidden'; };
+  const closeSheet = () => { sheet.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow=''; };
+
+  document.getElementById('cartFab').addEventListener('click', openSheet);
+  document.getElementById('cartChipTop').addEventListener('click', openSheet);
+  document.getElementById('ticketClose').addEventListener('click', closeSheet);
+  overlay.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
+
+  document.getElementById('methodSelect').addEventListener('click', e=>{
+    const btn = e.target.closest('.m-btn');
+    if(!btn) return;
+    document.querySelectorAll('.m-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    method = btn.dataset.method;
+  });
+
+  function pulseFab(){
+    const fab = document.getElementById('cartFab');
+    fab.classList.remove('pulse'); void fab.offsetWidth; fab.classList.add('pulse');
+  }
+
+  document.querySelectorAll('.catnav-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> document.getElementById(btn.dataset.target).scrollIntoView({behavior:'smooth', block:'start'}));
+  });
+
+  window.addEventListener('scroll', ()=>{
+    let current = MENU[0].key;
+    for(const cat of MENU){
+      const el = document.getElementById(cat.key);
+      if(el && el.getBoundingClientRect().top < 140) current = cat.key;
+    }
+    document.querySelectorAll('.catnav-btn').forEach(b=> b.classList.toggle('active', b.dataset.target === current));
+  }, {passive:true});
+
+  document.getElementById('ticketNo').textContent = orderNo;
+
+  document.getElementById('placeOrderBtn').addEventListener('click', ()=>{
+    if(cartCount() === 0) return;
+    const total = cartSubtotal() * 1.08;
+    document.getElementById('stampMsg').textContent = `Order #${orderNo} • ${method} • ${fmt(total)} — thanks, we're firing up the grill.`;
+    document.getElementById('stampOverlay').classList.add('show');
+  });
+
+  document.getElementById('stampDone').addEventListener('click', ()=>{
+    document.getElementById('stampOverlay').classList.remove('show');
+    cart = {};
+    MENU.forEach(c => c.items.forEach(i => renderControl(i.id)));
+    updateCartUI();
+    closeSheet();
+    orderNo = Math.floor(1000 + Math.random()*9000);
+    document.getElementById('ticketNo').textContent = orderNo;
+  });
+
+  buildMenu();
+  MENU.forEach(c => c.items.forEach(i => renderControl(i.id)));
+  updateCartUI();
+</script>
+</body>
+</html>
